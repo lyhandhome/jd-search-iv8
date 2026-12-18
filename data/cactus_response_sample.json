@@ -1,0 +1,1 @@
+{"status":200,"message":"","data":{"version":"5.3","result":{"tk":"tk03w82981bb818nD8zbgXBrBI8739y7q3i9xo872PkiL-GLoca5lYnrk7gV54mfvVPjR66IuXLe_nXU5hOigaRRSmOK","fp":"bepjbbjbebim7ej1","algo":"function test(tk,fp,ts,ai,algo){var rd='zRB2aKl50x1m';var str=\"\".concat(tk).concat(fp).concat(ts).concat(ai).concat(rd);return algo.SHA256(str);}"},"rConfig":{},"ts":1797585421130}}

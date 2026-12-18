@@ -27,7 +27,7 @@ from urllib.parse import quote
 
 try:
     from curl_cffi import requests as http_requests
-    _IMPERSONATE = "chrome124"
+    _IMPERSONATE = "chrome123"   # 与抓包环境 UA / sec-ch-ua (Chrome/123) 保持一致
 except Exception:  # 没装 curl_cffi 时退回 requests
     import requests as http_requests
     _IMPERSONATE = None
@@ -43,7 +43,7 @@ API_URL = "https://api.m.jd.com/api"
 FUNCTION_ID = "pc_search_searchWare"
 APPID = "search-pc-java"
 DEFAULT_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-              "(KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36")
+              "(KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36")
 
 
 def log(msg):
@@ -67,6 +67,18 @@ def load_cookies(path: Path = None) -> dict:
     return cookies
 
 
+def area_from_cookie(cookies: dict) -> str:
+    """按页面 preload-search.js 的逻辑处理 ipLoc-djd：
+    '19-1607-4773-62122.8375300881' -> ['19','1607','4773','62122.8375300881']
+    -> 最后一段去掉小数点后的部分 -> '19_1607_4773_62122'。"""
+    raw = (cookies.get("ipLoc-djd") or "19-1607-4773-62122").strip()
+    parts = raw.replace("-", "_").split("_")
+    last = parts[-1]
+    if "." in last:
+        parts[-1] = last.split(".")[0]
+    return "_".join(parts)
+
+
 def make_headers(keyword: str, ua: str = DEFAULT_UA) -> dict:
     return {
         "accept": "application/json, text/plain, */*",
@@ -75,7 +87,7 @@ def make_headers(keyword: str, ua: str = DEFAULT_UA) -> dict:
         "origin": "https://search.jd.com",
         "pragma": "no-cache",
         "referer": "https://search.jd.com/Search?keyword=%s&enc=utf-8" % quote(keyword),
-        "sec-ch-ua": '"Chromium";v="142", "Google Chrome";v="142", "Not_A Brand";v="99"',
+        "sec-ch-ua": '"Google Chrome";v="123", "Not:A-Brand";v="8", "Chromium";v="123"',
         "sec-ch-ua-mobile": "?0",
         "sec-ch-ua-platform": '"Windows"',
         "sec-fetch-dest": "empty",
@@ -119,25 +131,32 @@ def fake_h5st(t_ms: str) -> str:
 
 def request_search(keyword: str, page: int = 1, page_size: int = 30, cookie_path: Path = None,
                    mode: str = "real", area: str = None, signer: H5stSigner = None,
-                   timeout: int = 25, dump_path: Path = None, verbose: bool = True) -> dict:
+                   timeout: int = 25, dump_path: Path = None, verbose: bool = True,
+                   proxy: str = None) -> dict:
     """
     调用 pc_search_searchWare。
     mode: real（iv8 生成 h5st）/ none（不带 h5st）/ fake（伪造 h5st）
     返回: {"status": int, "text": str, "json": dict|None, "h5st": str|None, "keyword": ...}
     """
     cookies = load_cookies(cookie_path)
-    area = area or cookies.get("ipLoc-djd", "19-1607-4773-62122").replace("-", "_")
+    area = area or area_from_cookie(cookies)
     body_obj = build_search_body(keyword, page=page, page_size=page_size, area=area)
     body_str = compact_json_safe(body_obj)
     t_ms = str(int(time.time() * 1000))
 
+    proxy = proxy or os.environ.get("JD_PROXY") or ""
     h5st = None
     if mode == "real":
         sign_params = build_sign_params(FUNCTION_ID, body_obj, t_ms=t_ms)
+        cookie_header = "; ".join("%s=%s" % (k, v) for k, v in cookies.items())
         if signer is not None:
+            if not signer.cookie_header:
+                signer.cookie_header = cookie_header
+            if proxy and not signer.proxy:
+                signer.proxy = proxy
             res = signer.sign(sign_params)
         else:
-            with H5stSigner() as s:
+            with H5stSigner(cookie_header=cookie_header, proxy=proxy) as s:
                 res = s.sign(sign_params)
         h5st = res["h5st"]
         if verbose:
@@ -152,14 +171,15 @@ def request_search(keyword: str, page: int = 1, page_size: int = 30, cookie_path
     params = build_query(cookies, keyword, body_str, t_ms, h5st)
     headers = make_headers(keyword)
 
+    proxies = {"http": proxy, "https": proxy} if proxy else {}
     if _IMPERSONATE:
         r = http_requests.get(API_URL, params=params, headers=headers, cookies=cookies,
-                              impersonate=_IMPERSONATE, timeout=timeout, proxies={})
+                              impersonate=_IMPERSONATE, timeout=timeout, proxies=proxies)
     else:
         import requests
         s = requests.Session()
         s.trust_env = False
-        r = s.get(API_URL, params=params, headers=headers, cookies=cookies, timeout=timeout)
+        r = s.get(API_URL, params=params, headers=headers, cookies=cookies, timeout=timeout, proxies=proxies)
 
     status, text = r.status_code, r.text
     if verbose:
@@ -249,12 +269,13 @@ def main():
     ap.add_argument("--cookie", default=None)
     ap.add_argument("--out", default=None, help="原始响应保存路径（默认 data/jd_search_<keyword>.json）")
     ap.add_argument("--area", default=None)
+    ap.add_argument("--proxy", default=None, help="HTTP 代理，如 http://127.0.0.1:7890（不传则直连）")
     args = ap.parse_args()
 
     out = Path(args.out) if args.out else DATA_DIR / ("jd_search_%s.json" % safe_name(args.keyword))
     res = request_search(args.keyword, page=args.page, page_size=args.page_size,
                          cookie_path=Path(args.cookie) if args.cookie else None,
-                         mode=args.mode, area=args.area, dump_path=out)
+                         mode=args.mode, area=args.area, dump_path=out, proxy=args.proxy)
     status, data = res["status"], res["json"]
     log("HTTP %s  mode=%s  keyword=%s" % (status, args.mode, args.keyword))
     if status != 200 or not data:
@@ -264,6 +285,15 @@ def main():
     products = extract_products(data)
     log("响应顶层字段: %s" % (list(data.keys()) if isinstance(data, dict) else type(data).__name__))
     log("解析到商品 %d 个" % len(products))
+    # 同时导出标准化 CSV
+    import csv
+    csv_path = out.with_suffix(".csv")
+    with open(csv_path, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["wareId", "title", "price", "shopName", "comments", "url"])
+        w.writeheader()
+        for p in products:
+            w.writerow(p)
+    log("商品列表已导出 -> %s" % csv_path)
     for p in products[:5]:
         log("  ¥%s | %s | %s" % (p["price"], p["shopName"], p["title"][:40]))
     return 0

@@ -1,0 +1,23 @@
+{
+  "none": {
+    "http": 403,
+    "json": null,
+    "text_head": ""
+  },
+  "fake": {
+    "http": 403,
+    "json": null,
+    "text_head": ""
+  },
+  "real": {
+    "http": 200,
+    "code": 0,
+    "msg": "Success",
+    "keys": [
+      "abBuriedTagMap",
+      "code",
+      "data",
+      "msg"
+    ]
+  }
+}

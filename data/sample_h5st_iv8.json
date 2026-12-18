@@ -1,33 +1,32 @@
 {
-  "note": "由 src/h5st.py 使用 iv8 本地生成的一次性样例（已过期，仅用于展示结构）",
-  "sign_params": {
+  "note": "由 src/h5st.py 使用 iv8 + 线上最新 SDK 0.1.8 本地生成；远程 token 来自 cactus.jd.com/request_algo",
+  "variant": "main",
+  "sdk": "js/live_sdk/js_security_v3_main_0.1.8.js (ParamsSignMain)",
+  "sign_params_example": {
     "appid": "search-pc-java",
     "functionId": "pc_search_searchWare",
     "client": "pc",
     "clientVersion": "1.0.0",
-    "t": "1797584462478",
-    "body": "916b7f52e7a8d2a70e4773613a9f14632bed4478368b4927c67b2453f3cbc247"
+    "t": "<毫秒时间戳>",
+    "body": "<SHA256(JSON.stringify(body))>"
   },
-  "result_keys": [
-    "appid",
-    "functionId",
-    "client",
-    "clientVersion",
-    "t",
-    "body",
-    "_stk",
-    "_ste",
-    "h5st"
+  "result_keys": ["appid", "functionId", "client", "clientVersion", "t", "body", "_stk", "_ste", "h5st"],
+  "h5st_segment_lengths": [17, 16, 5, 92, 64, 3, 13, 780, 64, 60],
+  "h5st_segments_desc": [
+    "时间戳(17位)",
+    "环境指纹id fp(16位)",
+    "securityAppId=f06cc",
+    "远程 token tk03w...(cactus.jd.com 下发)",
+    "中间摘要(64 hex)",
+    "版本号 5.3",
+    "毫秒时间戳(13位)",
+    "VM 生成的签名主体（长度随环境/输入浮动 740-852）",
+    "附加摘要(64 hex)",
+    "固定尾令牌 qbkg...(60)"
   ],
-  "h5st_sample_prefix": "20261218170107474;mtgwzm36mdhdqqt4;f06cc;tk05w8487063341f...",
-  "h5st_segments": [
-    "timestamp(17)",
-    "env/token-id(16)",
-    "securityAppId(f06cc)",
-    "tk...token",
-    "md5-like-32",
-    "version(5.2)",
-    "timestamp-ms(13)",
-    "signature..."
-  ]
+  "verify": {
+    "none": "HTTP 403",
+    "fake": "HTTP 403",
+    "iv8_real": "HTTP 200, code=0, msg=Success, 30 products"
+  }
 }
