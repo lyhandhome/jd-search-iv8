@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-18",
+  "target": "https://api.m.jd.com/api?appid=search-pc-java&functionId=pc_search_searchWare",
+  "observations": [
+    {
+      "source": "headless Chrome page (real browser h5st 5.3, account cookie)",
+      "http": 403,
+      "x-api-code": "1",
+      "body": "",
+      "note": "页面同时显示：抱歉由于访问频繁导致无法搜索，请稍后再试"
+    },
+    {
+      "source": "iv8 generated h5st (appId=fb5df, 5.2) + curl_cffi",
+      "http": 403,
+      "body": "",
+      "note": "x-api-code=1"
+    },
+    {
+      "source": "iv8 generated h5st (appId=f06cc, 5.2) + curl_cffi direct/proxy",
+      "http": 403,
+      "x-api-code": "1",
+      "x-api-wl-message": "-1",
+      "body": ""
+    }
+  ],
+  "conclusion": "浏览器真实现场请求同样 403，说明当前是该账号/IP 对搜索接口的风控拦截，不是 iv8 生成 h5st 本身报错；需要等待风控解除后再做 无/伪造/真实 三组服务端校验对比。"
+}

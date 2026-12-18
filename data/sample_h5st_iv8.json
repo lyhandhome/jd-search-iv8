@@ -1,0 +1,33 @@
+{
+  "note": "由 src/h5st.py 使用 iv8 本地生成的一次性样例（已过期，仅用于展示结构）",
+  "sign_params": {
+    "appid": "search-pc-java",
+    "functionId": "pc_search_searchWare",
+    "client": "pc",
+    "clientVersion": "1.0.0",
+    "t": "1797584462478",
+    "body": "916b7f52e7a8d2a70e4773613a9f14632bed4478368b4927c67b2453f3cbc247"
+  },
+  "result_keys": [
+    "appid",
+    "functionId",
+    "client",
+    "clientVersion",
+    "t",
+    "body",
+    "_stk",
+    "_ste",
+    "h5st"
+  ],
+  "h5st_sample_prefix": "20261218170107474;mtgwzm36mdhdqqt4;f06cc;tk05w8487063341f...",
+  "h5st_segments": [
+    "timestamp(17)",
+    "env/token-id(16)",
+    "securityAppId(f06cc)",
+    "tk...token",
+    "md5-like-32",
+    "version(5.2)",
+    "timestamp-ms(13)",
+    "signature..."
+  ]
+}

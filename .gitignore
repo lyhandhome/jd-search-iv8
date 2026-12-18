@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+cookies/*
+!cookies/jd.example.txt
+*.log
+.venv/
