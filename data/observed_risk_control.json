@@ -21,7 +21,21 @@
       "x-api-code": "1",
       "x-api-wl-message": "-1",
       "body": ""
+    },
+    {
+      "source": "iv8 h5st + functionId=pc_search_qualityFlagShip + account cookie",
+      "http": 403,
+      "x-api-code": "1",
+      "x-api-wl-message": "-1",
+      "body": ""
+    },
+    {
+      "source": "iv8 h5st + pc_search_searchWare + no cookie (anonymous)",
+      "http": 403,
+      "x-api-code": "1",
+      "x-api-wl-message": null,
+      "body": ""
     }
   ],
-  "conclusion": "浏览器真实现场请求同样 403，说明当前是该账号/IP 对搜索接口的风控拦截，不是 iv8 生成 h5st 本身报错；需要等待风控解除后再做 无/伪造/真实 三组服务端校验对比。"
+  "conclusion": "浏览器真实现场请求、带账号 Cookie 的 iv8 请求、匿名请求、换 functionId 请求均返回 403 / x-api-code=1，说明当前是出口 IP 对京东搜索接口的风控拦截，不是 iv8 生成 h5st 本身报错；需要等待风控解除或更换干净网络后再做 无/伪造/真实 三组服务端校验对比并拉取数据。"
 }
