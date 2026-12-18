@@ -6,9 +6,10 @@
 
 ## 当前状态（2026-12-18）
 
-- ✅ iv8 加载 `js/tools.js` + `js/jdtools.js` 成功，`window.ParamsSign` 可用；
-- ✅ 本地生成 `h5st` 成功（10 段结构，`securityAppId=f06cc`，0.2–0.4s/次，同一实例 env 段稳定）；
-- ⚠️ 请求接口暂时返回 `HTTP 403 / x-api-code=1`：测试中无头浏览器打开京东搜索页已触发“访问频繁”风控，**连浏览器页面自己生成的真实 5.3 版 h5st 请求也同样 403**，所以当前拿不到业务数据；等待风控解除后运行 `src/verify.py --yes` 与 `src/api.py` 复测即可返回数据并落地到 `data/`。
+- ✅ iv8 加载线上最新 SDK `js/live_sdk/js_security_v3_main_0.1.8.js`（`ParamsSignMain`）成功，生成 **h5st 5.3、10 段、securityAppId=f06cc**，与浏览器抓包结构一致（0.2–0.4s/次，同一实例 env 段稳定）；
+- ✅ 同时保留 JD2 旧版 `tools.js` + `jdtools.js`（`ParamsSign` / `_$sdnmd`，h5st 5.2）为 `variant="legacy"`，验证 JD2 核心可用；
+- ⚠️ 请求接口暂时返回 `HTTP 403 / x-api-code=1`：无头浏览器打开搜索页触发“访问频繁”风控后，**浏览器真实 5.3 请求、iv8 5.3 请求、换 functionId、匿名请求全部 403**，属于出口 IP 级风控，不是签名生成问题；等待风控解除或换干净网络后运行 `src/verify.py --yes` / `src/api.py` 即可返回数据并落地到 `data/`。
+- ⚠️ 登录 `jd.com` 首页成功只说明 Cookie 有效，不代表搜索接口未被风控；用浏览器实际搜一个词才能确认。
 
 ## 快速开始
 
@@ -32,7 +33,9 @@ python src\verify.py --yes
 
 | 路径 | 说明 |
 |---|---|
-| `src/h5st.py` | iv8 上下文 + MessageChannel 垫片 + tools.js/jdtools.js 加载 + `H5stSigner` |
+| `src/h5st.py` | iv8 上下文 + MessageChannel 垫片 + SDK 加载 + `H5stSigner`（默认 `variant="main"` 用线上最新 `ParamsSignMain` 生成 h5st 5.3；`legacy` 用 JD2 的 `ParamsSign` 生成 5.2） |
+| `js/live_sdk/js_security_v3_main_0.1.8.js` | 线上最新核心 SDK（`ParamsSignMain`，h5st 5.3） |
+| `js/live_sdk/js_security_v3_0.1.8.js` | 线上 SDK 加载器（动态加载上面的 main SDK） |
 | `src/api.py` | 组装 `pc_search_searchWare` 请求（`body` 紧凑 JSON、SHA256、`x-api-eid-token`、`h5st`），保存响应并解析商品 |
 | `src/verify.py` | 对比无 / 伪造 / 真实 h5st 三种请求（默认不发请求，加 `--yes`） |
 | `js/jdtools.js` | 核心 ParamsSign 虚拟机 SDK（原样取自 JD2） |

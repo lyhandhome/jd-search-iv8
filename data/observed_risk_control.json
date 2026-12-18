@@ -35,7 +35,15 @@
       "x-api-code": "1",
       "x-api-wl-message": null,
       "body": ""
+    },
+    {
+      "source": "iv8 + latest online SDK 0.1.8 (ParamsSignMain, h5st 5.3, appId=f06cc) + account cookie",
+      "http": 403,
+      "x-api-code": "1",
+      "x-api-wl-message": "-1",
+      "body": ""
     }
   ],
-  "conclusion": "浏览器真实现场请求、带账号 Cookie 的 iv8 请求、匿名请求、换 functionId 请求均返回 403 / x-api-code=1，说明当前是出口 IP 对京东搜索接口的风控拦截，不是 iv8 生成 h5st 本身报错；需要等待风控解除或更换干净网络后再做 无/伪造/真实 三组服务端校验对比并拉取数据。"
+  "conclusion": "浏览器真实现场请求、带账号 Cookie 的 iv8 请求、匿名请求、换 functionId 请求均返回 403 / x-api-code=1，说明当前是出口 IP 对京东搜索接口的风控拦截，不是 iv8 生成 h5st 本身报错；需要等待风控解除或更换干净网络后再做 无/伪造/真实 三组服务端校验对比并拉取数据。",
+  "note": "jd.com 首页登录正常（账号 Cookie 有效），但搜索接口仍被风控拦截；浏览器内实际搜索可复现“访问频繁”。"
 }
